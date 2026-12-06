@@ -1,0 +1,16 @@
+[
+  { "id": "tb-01", "row_order": 1, "procedure": "Motor and encoder bench test", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-02", "row_order": 2, "procedure": "Driver current and temperature", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-03", "row_order": 3, "procedure": "E-stop and RC override (elevated first, then low speed)", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": true },
+  { "id": "tb-04", "row_order": 4, "procedure": "Rail voltage during motor start-up", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-05", "row_order": 5, "procedure": "Pi/ESP32 resets", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-06", "row_order": 6, "procedure": "Camera model FPS, latency and false positives", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-07", "row_order": 7, "procedure": "Thermal and acoustic in low light and motor noise", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-08", "row_order": 8, "procedure": "LiDAR obstacle check (if present)", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-09", "row_order": 9, "procedure": "Runtime test", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-10", "row_order": 10, "procedure": "Wi-Fi loss -> motors stop", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": true },
+  { "id": "tb-11", "row_order": 11, "procedure": "Command timeout", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": true },
+  { "id": "tb-12", "row_order": 12, "procedure": "Low battery -> safe state", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": true },
+  { "id": "tb-13", "row_order": 13, "procedure": "False sensor signal keeps confidence below threshold", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": false },
+  { "id": "tb-14", "row_order": 14, "procedure": "Person detected -> candidate appears on map", "target": "", "measured": "", "status": "NOT MEASURED", "date": "", "operator": "", "notes": "", "is_autonomy_prereq": true }
+]

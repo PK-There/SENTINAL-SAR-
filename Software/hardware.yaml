@@ -1,0 +1,145 @@
+# SENTINEL-SAR Hardware Configuration
+# Every sensor defines enabled (true/false) and status (Selected | Provisional | Experimental | TBD).
+# UI panels appear ONLY for enabled sensors.
+
+platform:
+  rover_name: "SENTINEL-SAR-PROTO-1"
+  drive_architecture: "6WD differential"
+  compute:
+    name: "Raspberry Pi"
+    status: "Provisional"
+  motor_controller:
+    name: "ESP32"
+    status: "Selected"
+    serial_port: "COM3"
+    baud_rate: 115200
+  rc_override:
+    name: "FlySky RC Receiver"
+    status: "Selected"
+    description: "Hardware override independent of console software"
+  physical_estop:
+    name: "Physical Latching E-Stop"
+    status: "Selected"
+    sense_line_connected: false
+    display_when_unmonitored: "Hardware - not software-monitored"
+
+cameras:
+  - id: "cam-front"
+    name: "Raspberry Pi Camera"
+    enabled: true
+    status: "Selected"
+    source_type: "mjpeg"
+    source_uri: "http://10.78.8.121:8080/stream"
+    fov_deg: 72.0
+    mount_height_m: 0.35
+    resolution: [640, 480]
+    max_fps: 15
+  - id: "cam-rear"
+    name: "Rear Situational Cam"
+    enabled: false
+    status: "TBD"
+    source_type: "mjpeg"
+    source_uri: ""
+    fov_deg: 70.0
+    mount_height_m: 0.30
+    resolution: [640, 480]
+    max_fps: 10
+  - id: "cam-arm"
+    name: "Inspection / Aux Cam"
+    enabled: false
+    status: "TBD"
+    source_type: "usb"
+    source_uri: "0"
+    fov_deg: 65.0
+    mount_height_m: 0.40
+    resolution: [640, 480]
+    max_fps: 10
+
+sensors:
+  imu:
+    name: "IMU (Inertial Measurement Unit)"
+    enabled: false
+    status: "Provisional"
+    label: "Pose fusion with wheel encoders"
+    type: "imu"
+  lidar:
+    name: "2D LiDAR"
+    enabled: false
+    status: "Provisional"
+    label: "Obstacle layer & optional SLAM"
+    slam_enabled: false
+    stop_distance_m: 0.55
+    type: "lidar"
+  thermal:
+    name: "FLIR Lepton 3.5"
+    enabled: false
+    status: "Provisional"
+    resolution: [160, 120]
+    label: "Thermal camera (160x120) - does not see through walls"
+    type: "thermal"
+  acoustic:
+    name: "4-Mic Acoustic Array"
+    enabled: false
+    status: "Experimental"
+    label: "Speech/tapping detector with motor-noise gating"
+    motor_noise_gating: true
+    pause_to_listen_supported: true
+    type: "acoustic"
+  radar:
+    name: "60 GHz Radar"
+    enabled: false
+    status: "Experimental"
+    label: "Experimental - no through-wall claims"
+    type: "radar"
+  co2:
+    name: "SCD41 CO2 Sensor"
+    enabled: false
+    status: "Experimental"
+    label: "Optional - context only, not a human detector"
+    type: "co2"
+  gps:
+    name: "GNSS / GPS Receiver"
+    enabled: false
+    status: "TBD"
+    label: "Outdoor reference only (no indoor GPS localisation)"
+    type: "gps"
+
+  # ── Sensors you have on the rover right now ───────────────────────────────
+  mq2:
+    name: "MQ2 Gas Sensor"
+    enabled: true
+    status: "Selected"
+    label: "Smoke / combustible gas indicator - context only, not a human detector"
+    type: "mq2"
+    adc_pin: 34          # ESP32 ADC pin (adjust to your wiring)
+    warn_raw: 400        # Raw ADC counts at which a WARNING is shown
+    alarm_raw: 700       # Raw ADC counts at which an ALARM is shown
+
+  dht11:
+    name: "DHT11 Temp & Humidity"
+    enabled: true
+    status: "Selected"
+    label: "Ambient temperature and relative humidity"
+    type: "dht11"
+    data_pin: 4          # ESP32 GPIO pin (adjust to your wiring)
+
+  ultrasonic:
+    name: "HC-SR04 Ultrasonic Array (3×)"
+    enabled: true
+    status: "Selected"
+    label: "Front, front-left, front-right proximity - obstacle awareness only"
+    type: "ultrasonic"
+    stop_distance_m: 0.30   # Software proximity warning threshold
+    sensors:
+      - id: "us_front"
+        label: "Front"
+        trig_pin: 25
+        echo_pin: 26
+      - id: "us_front_left"
+        label: "Front-Left"
+        trig_pin: 27
+        echo_pin: 14
+      - id: "us_front_right"
+        label: "Front-Right"
+        trig_pin: 32
+        echo_pin: 33
