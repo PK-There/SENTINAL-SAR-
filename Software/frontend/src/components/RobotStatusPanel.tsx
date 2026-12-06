@@ -296,6 +296,46 @@ export const RobotStatusPanel: React.FC<RobotStatusPanelProps> = ({ snapshot }) 
           </div>
         </div>
       </div>
+
+      {/* MPU6050 IMU & NEO-6M GPS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div className="bg-slate-950 border border-slate-800 rounded-lg p-2">
+          <div className="text-slate-400 font-semibold mb-1">MPU6050 IMU</div>
+          <div className="font-mono text-[11px] text-slate-300">
+            {tel?.imu && tel.imu.health === "OK" ? (
+              <div className="space-y-0.5">
+                <div>
+                  Roll: {tel.imu.roll ?? "-"}° | Pitch: {tel.imu.pitch ?? "-"}° | Yaw: {tel.imu.yaw ?? "-"} rad
+                </div>
+                <div className="text-slate-400">
+                  Accel: ({tel.imu.ax ?? "-"}, {tel.imu.ay ?? "-"}, {tel.imu.az ?? "-"}) m/s²
+                </div>
+              </div>
+            ) : (
+              <span className="text-slate-500">{tel?.imu?.health ?? "NOT_CONNECTED"}</span>
+            )}
+          </div>
+        </div>
+        <div className="bg-slate-950 border border-slate-800 rounded-lg p-2">
+          <div className="text-slate-400 font-semibold mb-1">NEO-6M GPS</div>
+          <div className="font-mono text-[11px] text-slate-300">
+            {tel?.gps && tel.gps.fix ? (
+              <div className="space-y-0.5">
+                <div>
+                  {tel.gps.lat?.toFixed(6)}, {tel.gps.lon?.toFixed(6)}
+                </div>
+                <div className="text-slate-400">
+                  Alt: {tel.gps.alt_m ?? "-"}m | Sats: {tel.gps.satellites ?? 0}
+                </div>
+              </div>
+            ) : (
+              <span className="text-slate-500">
+                {tel?.gps?.health ?? "NOT_CONNECTED"} ({tel?.gps?.satellites ?? 0} sats)
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

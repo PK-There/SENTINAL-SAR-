@@ -114,6 +114,28 @@ class DHT11Reading(BaseModel):
     health: str = "NOT_CONNECTED"       # OK | FAULT | NOT_CONNECTED
 
 
+class IMUReading(BaseModel):
+    ax: Optional[float] = None
+    ay: Optional[float] = None
+    az: Optional[float] = None
+    gx: Optional[float] = None
+    gy: Optional[float] = None
+    gz: Optional[float] = None
+    roll: Optional[float] = None
+    pitch: Optional[float] = None
+    yaw: Optional[float] = None
+    health: str = "NOT_CONNECTED"       # OK | FAULT | NOT_CONNECTED
+
+
+class GPSReading(BaseModel):
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    alt_m: Optional[float] = None
+    satellites: Optional[int] = None
+    fix: bool = False
+    health: str = "NOT_CONNECTED"       # OK | NO_FIX | NOT_CONNECTED
+
+
 class Telemetry(BaseModel):
     t: float
     mode: ControlMode = ControlMode.TELEOPERATION
@@ -135,6 +157,8 @@ class Telemetry(BaseModel):
     ultrasonics: list[UltrasonicReading] = Field(default_factory=list)
     mq2: MQ2Reading = Field(default_factory=MQ2Reading)
     dht11: DHT11Reading = Field(default_factory=DHT11Reading)
+    imu: IMUReading = Field(default_factory=IMUReading)
+    gps: GPSReading = Field(default_factory=GPSReading)
 
 
 class EventRecord(BaseModel):

@@ -15,6 +15,8 @@ from app.models import (
     ControlMode,
     DegradedLevel,
     DHT11Reading,
+    GPSReading,
+    IMUReading,
     LinkTelemetry,
     MotorTelemetry,
     MQ2Reading,
@@ -352,6 +354,26 @@ class SimulatorAdapter(RobotAdapter):
                 ultrasonics=us_readings,
                 mq2=mq2,
                 dht11=dht11,
+                imu=IMUReading(
+                    ax=round(random.uniform(-0.15, 0.15), 2),
+                    ay=round(random.uniform(-0.15, 0.15), 2),
+                    az=round(9.81 + random.uniform(-0.08, 0.08), 2),
+                    gx=round(random.uniform(-0.5, 0.5), 2),
+                    gy=round(random.uniform(-0.5, 0.5), 2),
+                    gz=round(self.angular_vel * 57.2958, 2),
+                    roll=round(random.uniform(-1.0, 1.0), 1),
+                    pitch=round(random.uniform(-1.0, 1.0), 1),
+                    yaw=round(self.yaw, 3),
+                    health="OK",
+                ),
+                gps=GPSReading(
+                    lat=round(18.5204 + self.y * 0.000009, 6),
+                    lon=round(73.8567 + self.x * 0.000009, 6),
+                    alt_m=560.0,
+                    satellites=8,
+                    fix=True,
+                    health="OK",
+                ),
             )
 
     async def get_sensor_cues(self) -> dict[str, Any]:

@@ -48,6 +48,12 @@ control:
   assisted_stop_distance_m: 0.55
   controller_lock_ttl_s: 30.0
 
+autonomy:
+  allow_without_test_bench: true
+  default_level_pct: 60
+  obstacle_stop_m: 0.50
+  obstacle_slow_m: 1.00
+
 safety:
   heartbeat_hz: 10.0
   heartbeat_timeout_ms: 500

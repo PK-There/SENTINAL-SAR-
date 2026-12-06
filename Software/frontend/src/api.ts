@@ -29,6 +29,8 @@ export const api = {
   clearLadder: () => reqJson("/api/control/clear-ladder", { method: "POST" }),
   setMode: (mode: ControlMode) => reqJson("/api/control/mode", { method: "POST", body: JSON.stringify({ mode }) }),
   manualOverride: () => reqJson("/api/control/manual-override", { method: "POST" }),
+  setAutonomyLevel: (level: number) =>
+    reqJson("/api/control/autonomy-level", { method: "POST", body: JSON.stringify({ level }) }),
   pauseToListen: () => reqJson("/api/sensors/pause-to-listen", { method: "POST" }),
   candidateAction: (id: string, action: "confirm" | "reject" | "inspect", note: string) =>
     reqJson(`/api/candidates/${id}/action`, { method: "POST", body: JSON.stringify({ action, note, operator: "operator" }) }),

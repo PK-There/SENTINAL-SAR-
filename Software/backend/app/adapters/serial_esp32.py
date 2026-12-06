@@ -13,6 +13,8 @@ from app.models import (
     ControlMode,
     DegradedLevel,
     DHT11Reading,
+    GPSReading,
+    IMUReading,
     LinkTelemetry,
     MotorTelemetry,
     MQ2Reading,
@@ -129,10 +131,13 @@ class SerialESP32Adapter(RobotAdapter):
             return
 
         mc = self._hardware_cfg.get("platform", {}).get("motor_controller", {})
-        port = mc.get("serial_port", "COM3")
+        port = str(mc.get("serial_port", "COM3"))
         baud = int(mc.get("baud_rate", 115200))
         try:
-            self._serial = serial.Serial(port, baudrate=baud, timeout=0.02)
+            if "://" in port:
+                self._serial = serial.serial_for_url(port, baudrate=baud, timeout=0.02)
+            else:
+                self._serial = serial.Serial(port, baudrate=baud, timeout=0.02)
             self._connected = True
             self._telemetry.esp32_state = "CONNECTED_AWAITING_TELEMETRY"
         except Exception:
@@ -251,6 +256,34 @@ class SerialESP32Adapter(RobotAdapter):
                             health=us.get("health", "OK"),
                         ))
                     self._telemetry.ultrasonics = readings
+
+                # ── MPU6050 IMU ──────────────────────────────────────────────────────
+                if "imu" in data and isinstance(data["imu"], dict):
+                    im = data["imu"]
+                    self._telemetry.imu = IMUReading(
+                        ax=im.get("ax"),
+                        ay=im.get("ay"),
+                        az=im.get("az"),
+                        gx=im.get("gx"),
+                        gy=im.get("gy"),
+                        gz=im.get("gz"),
+                        roll=im.get("roll"),
+                        pitch=im.get("pitch"),
+                        yaw=im.get("yaw"),
+                        health=im.get("health", "OK"),
+                    )
+
+                # ── NEO-6M GPS ───────────────────────────────────────────────────────
+                if "gps" in data and isinstance(data["gps"], dict):
+                    gp = data["gps"]
+                    self._telemetry.gps = GPSReading(
+                        lat=gp.get("lat"),
+                        lon=gp.get("lon"),
+                        alt_m=gp.get("alt_m"),
+                        satellites=gp.get("satellites"),
+                        fix=bool(gp.get("fix", False)),
+                        health=gp.get("health", "OK" if gp.get("fix") else "NO_FIX"),
+                    )
 
             except Exception:
                 pass

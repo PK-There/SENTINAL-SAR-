@@ -85,6 +85,28 @@ export interface DHT11Reading {
   health: string; // OK | FAULT | NOT_CONNECTED
 }
 
+export interface IMUReading {
+  ax: number | null;
+  ay: number | null;
+  az: number | null;
+  gx: number | null;
+  gy: number | null;
+  gz: number | null;
+  roll: number | null;
+  pitch: number | null;
+  yaw: number | null;
+  health: string; // OK | FAULT | NOT_CONNECTED
+}
+
+export interface GPSReading {
+  lat: number | null;
+  lon: number | null;
+  alt_m: number | null;
+  satellites: number | null;
+  fix: boolean;
+  health: string; // OK | NO_FIX | NOT_CONNECTED
+}
+
 export interface Telemetry {
   t: number;
   mode: ControlMode;
@@ -108,6 +130,8 @@ export interface Telemetry {
   ultrasonics: UltrasonicReading[];
   mq2: MQ2Reading;
   dht11: DHT11Reading;
+  imu?: IMUReading;
+  gps?: GPSReading;
 }
 
 export interface SafetyStatus {
@@ -122,6 +146,8 @@ export interface SafetyStatus {
   last_cmd_timeout_stop_ms: number | null;
   autonomy_enabled: boolean;
   unmet_autonomy_prereqs: string[];
+  autonomy_level?: number;
+  autonomy_status?: string;
 }
 
 export interface CameraFeedStatus {

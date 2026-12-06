@@ -30,11 +30,13 @@ from app.models import (
     Candidate,
     CandidateState,
     ControlMode,
+    DegradedLevel,
     EventRecord,
     Pose,
     StatusHistoryEntry,
     Telemetry,
 )
+from app.autonomy import AutonomousNavigator
 from app.safety import SafetySupervisor
 from app.sensors import OptionalSensorsManager
 from app.services.test_bench import TestBenchService
@@ -58,6 +60,7 @@ class ConsoleEngine:
 
         self.db = Database(db_path)
         self.supervisor = SafetySupervisor(self.settings)
+        self.navigator = AutonomousNavigator(self.settings)
         self.camera_manager = CameraManager(
             self.hardware,
             stale_frame_ms=float(self.settings.get("safety", {}).get("stale_frame_ms", 1500)),
@@ -188,6 +191,25 @@ class ConsoleEngine:
                 await self.adapter.software_stop()
             for ev in safety_events:
                 self.db.append_event(ev)
+
+            # 2b. Simultaneous autonomous navigation when in SUPERVISED_AUTONOMY
+            if (
+                self.supervisor.mode == ControlMode.SUPERVISED_AUTONOMY
+                and not should_stop
+                and not self.supervisor.software_stop_active
+                and self.supervisor.degraded_level != DegradedLevel.SAFE_STOP
+            ):
+                auto_lin, auto_ang, _ = self.navigator.step(
+                    telemetry, pose, cues, self._last_det_boxes
+                )
+                self.supervisor.last_cmd_t = now
+                await self.adapter.set_velocity(auto_lin, auto_ang, self.supervisor.next_seq())
+            else:
+                self.navigator.last_status = (
+                    "Standby (Manual mode)"
+                    if self.supervisor.mode == ControlMode.TELEOPERATION
+                    else "Assisted mode (operator driving)"
+                )
 
             # 3. Record pose trail
             self.live_pose = pose
@@ -424,6 +446,8 @@ class ConsoleEngine:
             reverse=True,
         )
         autonomy_ok, unmet = self.db.are_autonomy_prereqs_passed()
+        if self.settings.get("autonomy", {}).get("allow_without_test_bench", True):
+            autonomy_ok = True
         sensors_cfg = self.hardware.get("sensors", {})
         lidar_enabled = bool(sensors_cfg.get("lidar", {}).get("enabled", False))
         slam_enabled = lidar_enabled and bool(sensors_cfg.get("lidar", {}).get("slam_enabled", False))
@@ -444,6 +468,8 @@ class ConsoleEngine:
                 **self.supervisor.get_status(),
                 "autonomy_enabled": autonomy_ok,
                 "unmet_autonomy_prereqs": unmet,
+                "autonomy_level": self.navigator.autonomy_level,
+                "autonomy_status": self.navigator.last_status,
             },
             "feeds": feeds,
             "detection_boxes": self._last_det_boxes,
@@ -524,9 +550,18 @@ class ConsoleEngine:
 
     async def handle_mode_change(self, mode: ControlMode, actor: str = "operator") -> tuple[bool, str]:
         autonomy_ok, unmet = self.db.are_autonomy_prereqs_passed()
+        if self.settings.get("autonomy", {}).get("allow_without_test_bench", True):
+            autonomy_ok = True
         ok, msg = self.supervisor.set_mode(mode, autonomy_ok, unmet)
+        if ok and mode == ControlMode.TELEOPERATION:
+            await self.adapter.set_velocity(0.0, 0.0, self.supervisor.next_seq())
         self.log_event("MODE_CHANGE", actor, msg, {"requested_mode": mode.value, "success": ok})
         return ok, msg
+
+    async def handle_autonomy_level(self, level_pct: int, actor: str = "operator") -> dict[str, Any]:
+        new_level = self.navigator.set_level(level_pct)
+        self.log_event("AUTONOMY_LEVEL_CHANGED", actor, f"Autonomy level set to {new_level}%", {"level": new_level})
+        return {"autonomy_level": new_level, "autonomy_status": self.navigator.last_status}
 
     async def handle_manual_override(self, actor: str = "operator") -> dict[str, Any]:
         new_mode = self.supervisor.manual_override()

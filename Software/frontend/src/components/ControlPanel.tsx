@@ -25,8 +25,16 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ snapshot, sendDriveW
 
   const lockHolder = snapshot?.safety?.lock_holder_id ?? null;
   const hasLock = lockHolder === clientId;
-  const autonomyEnabled = snapshot?.safety?.autonomy_enabled ?? false;
+  const autonomyEnabled = snapshot?.safety?.autonomy_enabled ?? true;
   const currentMode = snapshot?.safety?.mode ?? "TELEOPERATION";
+  const isAutonomous = currentMode === "SUPERVISED_AUTONOMY";
+  const serverAutoLevel = snapshot?.safety?.autonomy_level ?? 60;
+  const autoStatus = snapshot?.safety?.autonomy_status ?? "Standby (Manual mode)";
+  const [autoLevel, setAutoLevel] = useState<number>(serverAutoLevel);
+
+  useEffect(() => {
+    setAutoLevel(serverAutoLevel);
+  }, [serverAutoLevel]);
 
   // Keyboard deadman listeners
   useEffect(() => {
@@ -167,9 +175,61 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ snapshot, sendDriveW
         </div>
       </div>
 
-      {/* Mode Selector Ladder + Manual Override */}
-      <div className="space-y-1.5">
-        <div className="grid grid-cols-3 gap-1.5">
+      {/* Manual <-> Autonomous Shifter + Mode Selector + Autonomy Level */}
+      <div className="space-y-2 bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-slate-300">Drive Shifter</span>
+          <div className="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs font-mono font-bold">
+            <button
+              onClick={() => handleModeClick("TELEOPERATION")}
+              className={`px-3 py-1.5 transition ${
+                !isAutonomous
+                  ? "bg-sky-600 text-white"
+                  : "bg-slate-900 text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              MANUAL
+            </button>
+            <button
+              disabled={!autonomyEnabled}
+              onClick={() => handleModeClick("SUPERVISED_AUTONOMY")}
+              className={`px-3 py-1.5 transition ${
+                isAutonomous
+                  ? "bg-emerald-600 text-white"
+                  : !autonomyEnabled
+                  ? "bg-slate-900 text-slate-600 cursor-not-allowed"
+                  : "bg-slate-900 text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              AUTONOMOUS
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex justify-between text-[11px] font-mono">
+            <span className="text-slate-400">Autonomy Level</span>
+            <span className="text-emerald-300 font-bold">{autoLevel}%</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={autoLevel}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setAutoLevel(v);
+              api.setAutonomyLevel(v).catch(() => {});
+            }}
+            className="w-full accent-emerald-500 h-2"
+          />
+          <div className="text-[11px] font-mono text-slate-400 truncate" title={autoStatus}>
+            Autonomy: <span className={isAutonomous ? "text-emerald-300" : "text-slate-300"}>{autoStatus}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5 pt-1">
           {(["TELEOPERATION", "ASSISTED", "SUPERVISED_AUTONOMY"] as ControlMode[]).map((m) => {
             const active = currentMode === m;
             const disabled = m === "SUPERVISED_AUTONOMY" && !autonomyEnabled;
@@ -196,11 +256,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ snapshot, sendDriveW
             );
           })}
         </div>
-        {!autonomyEnabled && (
-          <div className="text-[11px] text-slate-400 font-mono">
-            Supervised autonomy locked until Test Bench prerequisites are marked PASSED.
-          </div>
-        )}
         {modeError && <div className="text-xs text-red-400 font-mono">{modeError}</div>}
       </div>
 

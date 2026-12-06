@@ -186,6 +186,12 @@ async def control_manual_override() -> dict[str, Any]:
     return await engine.handle_manual_override()
 
 
+@app.post("/api/control/autonomy-level")
+async def control_autonomy_level(req: dict[str, Any]) -> dict[str, Any]:
+    level = int(req.get("level", 60))
+    return await engine.handle_autonomy_level(level)
+
+
 @app.post("/api/sensors/pause-to-listen")
 async def pause_to_listen() -> dict[str, Any]:
     return await engine.trigger_pause_to_listen()
