@@ -4,7 +4,25 @@
 
 @layer base {
   body {
-    @apply bg-slate-950 text-slate-100 font-sans;
+    @apply bg-[#070b14] text-slate-100 font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(14, 165, 233, 0.12), transparent),
+      radial-gradient(ellipse 60% 40% at 90% 100%, rgba(16, 185, 129, 0.06), transparent);
+    background-attachment: fixed;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(51, 65, 85, 0.8) transparent;
+  }
+}
+
+@layer components {
+  .sar-card {
+    @apply bg-slate-900/80 backdrop-blur-md border border-slate-800/80 rounded-2xl shadow-xl shadow-black/30;
+  }
+  .sar-subcard {
+    @apply bg-slate-950/75 border border-slate-800/80 rounded-xl;
   }
 }
 

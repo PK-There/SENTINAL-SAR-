@@ -13,7 +13,7 @@ export const CameraFeedsPanel: React.FC<CameraFeedsPanelProps> = ({ snapshot }) 
   const boxesByCamera = snapshot?.detection_boxes_by_camera || {};
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+    <div className="sar-card p-3.5 flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Camera className="w-4 h-4 text-sky-400" />

@@ -31,11 +31,11 @@ export const LiveConsolePage: React.FC<LiveConsolePageProps> = ({ snapshot, send
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3.5">
       {/* Quick Mission Bar */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="sar-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-bold uppercase tracking-wide text-slate-300">Mission Log:</span>
+          <span className="font-bold uppercase tracking-wider text-slate-300">Mission Log</span>
           {!activeMission ? (
             <>
               <input
@@ -43,12 +43,12 @@ export const LiveConsolePage: React.FC<LiveConsolePageProps> = ({ snapshot, send
                 value={missionName}
                 onChange={(e) => setMissionName(e.target.value)}
                 placeholder="Mission name"
-                className="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100 w-44"
+                className="bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:outline-none rounded-lg px-3 py-1.5 text-xs text-slate-100 w-44 transition"
               />
               <select
                 value={runCategory}
                 onChange={(e) => setRunCategory(e.target.value as any)}
-                className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-200"
+                className="bg-slate-950/90 border border-slate-700/80 focus:border-sky-500 focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-slate-200 transition"
               >
                 <option value="standard">Standard Run</option>
                 <option value="teleop_baseline">Teleop Baseline Run</option>
@@ -56,19 +56,19 @@ export const LiveConsolePage: React.FC<LiveConsolePageProps> = ({ snapshot, send
               </select>
               <button
                 onClick={handleToggleMission}
-                className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 min-h-[38px]"
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] transition text-white font-bold text-xs flex items-center gap-1.5 min-h-[36px] shadow-md shadow-emerald-950/50"
               >
                 <Play className="w-3.5 h-3.5" /> Start Mission
               </button>
             </>
           ) : (
             <div className="flex items-center gap-3">
-              <span className="font-mono text-emerald-300 font-semibold">
+              <span className="font-mono text-emerald-300 font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30">
                 Recording: {activeMission.name} ({activeMission.run_category})
               </span>
               <button
                 onClick={handleToggleMission}
-                className="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs flex items-center gap-1.5 min-h-[38px]"
+                className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 active:scale-[0.98] transition text-white font-bold text-xs flex items-center gap-1.5 min-h-[36px]"
               >
                 <Square className="w-3.5 h-3.5" /> Stop Mission
               </button>
@@ -76,9 +76,13 @@ export const LiveConsolePage: React.FC<LiveConsolePageProps> = ({ snapshot, send
           )}
         </div>
 
-        <div className="text-[11px] font-mono text-slate-400">
-          Detection: {snapshot?.detector_stats.location || "base_station"} •{" "}
-          {snapshot?.detector_stats.fps != null ? `${snapshot.detector_stats.fps} FPS` : "FPS: Not measured"}
+        <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+          <span className="px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-800">
+            Detection: <span className="text-slate-200">{snapshot?.detector_stats.location || "base_station"}</span>
+          </span>
+          <span className="px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-800">
+            {snapshot?.detector_stats.fps != null ? `${snapshot.detector_stats.fps} FPS` : "FPS: -"}
+          </span>
         </div>
       </div>
 
@@ -118,11 +122,11 @@ export const LiveConsolePage: React.FC<LiveConsolePageProps> = ({ snapshot, send
       )}
 
       {/* Live Append-Only Event Log Tail */}
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3">
+      <div className="sar-card p-3.5">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-slate-400" />
-            <h2 className="font-bold text-xs tracking-wide uppercase text-slate-300">
+            <Terminal className="w-4 h-4 text-sky-400" />
+            <h2 className="font-bold text-xs tracking-wider uppercase text-slate-300">
               Append-Only Event Log (Recent)
             </h2>
           </div>
@@ -130,7 +134,7 @@ export const LiveConsolePage: React.FC<LiveConsolePageProps> = ({ snapshot, send
             Every action, mode change, fault & candidate transition
           </span>
         </div>
-        <div className="max-h-40 overflow-y-auto bg-slate-950 border border-slate-800 rounded-lg p-2 font-mono text-[11px] space-y-1">
+        <div className="max-h-44 overflow-y-auto sar-subcard p-2.5 font-mono text-[11px] space-y-1">
           {(snapshot?.recent_events || [])
             .slice()
             .reverse()

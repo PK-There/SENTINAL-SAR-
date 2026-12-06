@@ -26,14 +26,14 @@ export const Layout: React.FC<LayoutProps> = ({ snapshot, wsConnected, children 
   const mission = snapshot?.mission;
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition min-h-[44px] ${
+    `flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 min-h-[40px] ${
       isActive
-        ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
-        : "text-slate-300 hover:bg-slate-800 border border-transparent"
+        ? "bg-sky-500/15 text-sky-300 border border-sky-500/40 shadow-sm shadow-sky-500/10"
+        : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent"
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col text-slate-100">
       {/* Permanent Simulated Data Banner */}
       {simulated && (
         <div className="bg-amber-600 text-slate-950 font-bold text-center py-1.5 px-4 text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 no-print">
@@ -59,31 +59,40 @@ export const Layout: React.FC<LayoutProps> = ({ snapshot, wsConnected, children 
       )}
 
       {/* Top Header */}
-      <header className="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print">
+      <header className="sticky top-0 z-30 bg-slate-900/75 backdrop-blur-xl border-b border-slate-800/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 no-print">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <Radio className="w-6 h-6 text-sky-400" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/25 to-emerald-500/15 border border-sky-500/30 flex items-center justify-center shadow-inner">
+              <Radio className="w-5 h-5 text-sky-400" />
+            </div>
             <div>
-              <div className="font-bold tracking-wide text-slate-100 leading-tight">SENTINEL-SAR</div>
+              <div className="font-bold tracking-wider text-slate-100 leading-tight text-sm sm:text-base">
+                SENTINEL-SAR
+              </div>
               <div className="text-[11px] text-slate-400 font-mono">
-                Responder Console • Mode: {snapshot?.deployment?.mode || "all_in_one"}
+                Responder Console • {snapshot?.deployment?.mode || "all_in_one"}
               </div>
             </div>
           </div>
 
           <span
-            className={`ml-2 px-2.5 py-1 rounded text-xs font-mono font-semibold border ${
+            className={`ml-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border flex items-center gap-1.5 ${
               wsConnected
-                ? "bg-emerald-950/60 text-emerald-300 border-emerald-700/60"
-                : "bg-red-950/60 text-red-300 border-red-700/60"
+                ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+                : "bg-red-500/10 text-red-300 border-red-500/30"
             }`}
           >
-            {wsConnected ? "WS LIVE" : "WS RECONNECTING"}
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                wsConnected ? "bg-emerald-400 animate-pulse" : "bg-red-400"
+              }`}
+            />
+            {wsConnected ? "WS LIVE" : "RECONNECTING"}
           </span>
 
           {mission && (
-            <span className="px-2.5 py-1 rounded text-xs font-mono bg-sky-950/70 text-sky-300 border border-sky-700/60">
-              MISSION ACTIVE: {mission.name}
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-sky-500/10 text-sky-300 border border-sky-500/30">
+              MISSION: {mission.name}
             </span>
           )}
         </div>
@@ -109,7 +118,7 @@ export const Layout: React.FC<LayoutProps> = ({ snapshot, wsConnected, children 
 
         <button
           onClick={() => api.softwareStop().catch(() => {})}
-          className="px-4 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-red-950/50 border border-red-400/50 min-h-[44px]"
+          className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 active:scale-[0.98] transition-all text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-red-950/60 border border-red-400/40 min-h-[42px]"
           title="Software convenience stop only. Hardware latching e-stop & FlySky RC override are independent."
         >
           <OctagonAlert className="w-4 h-4" />
@@ -118,10 +127,10 @@ export const Layout: React.FC<LayoutProps> = ({ snapshot, wsConnected, children 
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-3 sm:p-4 max-w-[1800px] w-full mx-auto">{children}</main>
+      <main className="flex-1 p-3 sm:p-5 max-w-[1800px] w-full mx-auto">{children}</main>
 
       {/* Mandatory Footer on every page */}
-      <footer className="bg-slate-900 border-t border-slate-800 py-2.5 px-4 text-center text-xs text-slate-400 font-mono">
+      <footer className="bg-slate-900/60 backdrop-blur border-t border-slate-800/80 py-2.5 px-4 text-center text-xs text-slate-500 font-mono">
         Prototype - concept stage - decision support only
       </footer>
     </div>

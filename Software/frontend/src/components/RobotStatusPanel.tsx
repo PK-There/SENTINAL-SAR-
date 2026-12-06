@@ -107,7 +107,7 @@ export const RobotStatusPanel: React.FC<RobotStatusPanelProps> = ({ snapshot }) 
   const dht11: DHT11Reading = tel?.dht11 ?? { temperature_c: null, humidity_pct: null, health: "NOT_CONNECTED" };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-3">
+    <div className="sar-card p-3.5 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Cpu className="w-4 h-4 text-emerald-400" />
